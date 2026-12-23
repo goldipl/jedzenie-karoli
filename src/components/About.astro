@@ -1,23 +1,23 @@
 ---
 import { Image } from 'astro:assets';
-import Icon from './Icon.astro';
 import mainPhoto from '@/assets/food/food_02.jpg';
 import sidePhoto from '@/assets/food/food_01.jpg';
-import { about, site } from '@/data/site';
+import { about } from '@/data/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <section id="o-mnie" class="about section" aria-labelledby="o-mnie-title">
   <div class="container">
     <div class="about__grid">
       <div class="about__media reveal">
-        <div class="about__dots" aria-hidden="true"></div>
         <Image
           class="about__photo about__photo--main"
           src={mainPhoto}
           alt="Bezglutenowe naleśniki z malinami"
           width={720}
           widths={[400, 560, 720]}
-          sizes="(max-width: 960px) 80vw, 440px"
+          sizes="(max-width: 960px) 80vw, 460px"
         />
         <Image
           class="about__photo about__photo--side"
@@ -27,10 +27,6 @@ import { about, site } from '@/data/site';
           widths={[240, 400]}
           sizes="200px"
         />
-        <blockquote class="about__quote">
-          <Icon name="sparkle" size={20} />
-          <p>„{about.quote}”</p>
-        </blockquote>
       </div>
 
       <div class="about__content reveal">
@@ -41,29 +37,28 @@ import { about, site } from '@/data/site';
         <p class="about__lead">{about.lead}</p>
         {about.paragraphs.map((paragraph) => <p class="about__text">{paragraph}</p>)}
 
-        <div class="about__footer">
-          <span class="about__signature">{about.signature}</span>
-          <a class="btn btn--primary" href={site.instagram} target="_blank" rel="noopener noreferrer">
-            <Icon name="instagram" size={18} />
-            Obserwuj mnie
-          </a>
-        </div>
+        <figure class="about__quote">
+          <blockquote>
+            <p>„{about.quote}”</p>
+          </blockquote>
+          <figcaption class="about__signature">{about.signature}</figcaption>
+        </figure>
       </div>
     </div>
 
-    <ul class="values">
+    <ol class="values">
       {
-        about.values.map(({ icon, title, text }) => (
+        about.values.map(({ title, text }, index) => (
           <li class="value reveal">
-            <span class="value__icon">
-              <Icon name={icon} size={24} />
+            <span class="value__number" aria-hidden="true">
+              {pad(index + 1)}
             </span>
             <h3 class="value__title">{title}</h3>
             <p class="value__text">{text}</p>
           </li>
         ))
       }
-    </ul>
+    </ol>
   </div>
 </section>
 
@@ -74,7 +69,7 @@ import { about, site } from '@/data/site';
     display: grid;
     grid-template-columns: 1fr 1.1fr;
     align-items: center;
-    gap: clamp(3rem, 7vw, 6rem);
+    gap: clamp(3rem, 8vw, 7rem);
 
     @include below($bp-md) {
       grid-template-columns: 1fr;
@@ -84,104 +79,43 @@ import { about, site } from '@/data/site';
   /* Photo composition */
   .about__media {
     position: relative;
-    justify-self: center;
-    width: min(100%, 440px);
+    justify-self: start;
+    width: min(85%, 460px);
     aspect-ratio: 4 / 5;
-    margin-left: 1.5rem;
 
     @include below($bp-md) {
-      width: min(78%, 380px);
-      margin-left: 0;
+      justify-self: center;
+      width: min(75%, 380px);
+      margin-right: 12%;
     }
-  }
-
-  .about__dots {
-    position: absolute;
-    inset: -1.5rem auto auto -1.5rem;
-    width: 9rem;
-    height: 9rem;
-    background-image: radial-gradient(var(--orange-300) 2px, transparent 2.5px);
-    background-size: 16px 16px;
   }
 
   .about__media :global(.about__photo) {
     position: absolute;
     object-fit: cover;
-    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-lg);
   }
 
   .about__media :global(.about__photo--main) {
     inset: 0;
     width: 100%;
     height: 100%;
-    border-radius: var(--radius-lg);
-    rotate: -2deg;
   }
 
   .about__media :global(.about__photo--side) {
-    right: -18%;
-    top: 12%;
-    width: 42%;
+    right: -22%;
+    bottom: -8%;
+    width: 48%;
     aspect-ratio: 3 / 4;
-    border: 6px solid #fff;
-    border-radius: var(--radius);
-    rotate: 5deg;
-
-    @include below($bp-sm) {
-      right: -12%;
-    }
-  }
-
-  .about__quote {
-    position: absolute;
-    left: -1.5rem;
-    right: 15%;
-    bottom: -1.75rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 1.125rem 1.25rem;
-    border-radius: var(--radius);
-    background: var(--brown-900);
-    color: #fff;
-    box-shadow: var(--shadow);
-
-    :global(svg) {
-      flex-shrink: 0;
-      margin-top: 0.125rem;
-      color: var(--orange-400);
-    }
-
-    p {
-      font-family: var(--font-display);
-      font-size: 1.125rem;
-      font-style: italic;
-      line-height: 1.35;
-    }
-
-    @include below($bp-sm) {
-      left: -0.75rem;
-      right: 5%;
-
-      p {
-        font-size: 1rem;
-      }
-    }
+    border: 8px solid var(--color-bg);
+    border-radius: calc(var(--radius-lg) + 8px);
   }
 
   /* Text */
-  .about__content {
-    @include below($bp-md) {
-      margin-top: 1.5rem;
-    }
-  }
-
   .about__lead {
-    margin-top: 1.25rem;
-    font-size: clamp(1.125rem, 1.8vw, 1.3125rem);
-    font-weight: 500;
-    line-height: 1.55;
+    margin-top: 1.5rem;
+    font-size: clamp(1.1875rem, 1.8vw, 1.375rem);
+    line-height: 1.5;
   }
 
   .about__text {
@@ -189,73 +123,75 @@ import { about, site } from '@/data/site';
     color: var(--color-muted);
   }
 
-  .about__footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem 2rem;
-    margin-top: 2rem;
-    padding-top: 1.75rem;
-    border-top: 1px dashed var(--orange-200);
+  .about__quote {
+    margin: 2.25rem 0 0;
+    padding: clamp(1.5rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--radius-lg);
+    background: var(--color-primary);
+    color: var(--white);
+
+    blockquote {
+      margin: 0;
+    }
+
+    p {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      line-height: 1.2;
+    }
   }
 
   .about__signature {
-    font-family: var(--font-script);
-    font-size: 1.75rem;
-    color: var(--color-primary);
-    rotate: -4deg;
+    margin-top: 1rem;
+    color: rgb(255 255 255 / 85%);
+    font-size: 0.9375rem;
+    font-weight: 500;
+
+    &::before {
+      content: '— ';
+    }
   }
 
   /* Values */
   .values {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    margin: clamp(4rem, 8vw, 6rem) 0 0;
+    gap: 0.75rem;
+    margin: clamp(5rem, 10vw, 8rem) 0 0;
     padding: 0;
     list-style: none;
 
     @include below($bp-md) {
       grid-template-columns: 1fr;
-      max-width: 34rem;
-      margin-inline: auto;
     }
   }
 
   .value {
-    padding: 1.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
-    transition:
-      transform var(--transition),
-      box-shadow var(--transition);
-
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow);
-    }
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--color-panel);
   }
 
-  .value__icon {
-    display: grid;
+  .value__number {
+    display: inline-grid;
     place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 16px;
-    background: var(--orange-100);
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--white);
     color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 
   .value__title {
     margin-top: 1.25rem;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
   }
 
   .value__text {
-    margin-top: 0.5rem;
+    margin-top: 0.625rem;
     color: var(--color-muted);
   }
 </style>

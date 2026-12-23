@@ -5,17 +5,14 @@ export const site = {
   description:
     'Bezglutenowe przepisy Karoli: śniadania, obiady i desery gluten free. Sprawdzone pomysły na codzienne gotowanie bez glutenu.',
   author: 'Karola',
-  instagram: 'https://www.instagram.com/bezglutenowakarola',
-  instagramHandle: '@bezglutenowakarola',
-  /** Direct link to an Instagram DM thread. */
-  instagramDm: 'https://ig.me/m/bezglutenowakarola',
-  /** Leave empty to hide the e-mail card in the contact section. */
+  /** Contact e-mail. Leave empty to hide the e-mail button and card in the contact section. */
   email: '',
   hashtag: '#JedzenieKaroli',
   copyright: 'Jedzenie Karoli',
 } as const;
 
 export const navigation = [
+  { label: 'Polecane', href: '#polecane' },
   { label: 'Przepisy', href: '#przepisy' },
   { label: 'O mnie', href: '#o-mnie' },
   { label: 'Kontakt', href: '#kontakt' },
@@ -38,17 +35,14 @@ export const about = {
   signature: 'Karola',
   values: [
     {
-      icon: 'check',
       title: 'Sprawdzone przepisy',
       text: 'Każdy przepis testuję w swojej kuchni, zanim tu trafi.',
     },
     {
-      icon: 'leaf',
       title: 'Proste składniki',
       text: 'Bez szukania egzotycznych produktów po całym mieście.',
     },
     {
-      icon: 'heart',
       title: 'Smak przede wszystkim',
       text: 'Dania, które smakują całej rodzinie – nie tylko na diecie.',
     },
@@ -57,7 +51,7 @@ export const about = {
 
 export const contact = {
   title: 'Porozmawiajmy!',
-  lead: 'Masz pytanie o przepis, pomysł na współpracę albo po prostu chcesz pochwalić się swoim wypiekiem? Najszybciej złapiesz mnie na Instagramie.',
+  lead: 'Masz pytanie o przepis, pomysł na współpracę albo po prostu chcesz pochwalić się swoim wypiekiem? Odezwij się – chętnie odpowiem.',
   reasons: [
     {
       icon: 'message',

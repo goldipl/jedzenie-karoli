@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { navigation, site } from '@/data/site';
-import { withBase } from '@/utils/url';
 
 const year = new Date().getFullYear();
 ---
@@ -10,10 +10,7 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="footer__top">
       <div class="footer__brand">
-        <a class="footer__logo" href={withBase('/')}>
-          <span class="footer__badge"><Icon name="bowl" size={22} /></span>
-          {site.name}
-        </a>
+        <Logo tone="light" />
         <p class="footer__tagline">Przepisy bez glutenu, które smakują wszystkim.</p>
       </div>
 
@@ -29,11 +26,6 @@ const year = new Date().getFullYear();
           }
         </ul>
       </nav>
-
-      <a class="footer__social" href={site.instagram} target="_blank" rel="noopener noreferrer">
-        <Icon name="instagram" size={20} />
-        {site.instagramHandle}
-      </a>
     </div>
 
     <div class="footer__bottom">
@@ -62,18 +54,19 @@ const year = new Date().getFullYear();
   @use '../styles/mixins' as *;
 
   .footer {
-    padding-block: 3.5rem 2rem;
-    background: var(--brown-900);
-    color: rgb(255 255 255 / 75%);
+    padding-block: clamp(3.5rem, 7vw, 5rem) 2rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--ink-900);
+    color: rgb(255 253 250 / 70%);
     font-size: 0.9375rem;
 
     a {
-      color: #fff;
+      color: var(--cream-50);
       text-decoration: none;
       transition: color var(--transition);
 
       &:hover {
-        color: var(--orange-300);
+        color: var(--paprika-300);
       }
     }
   }
@@ -81,55 +74,33 @@ const year = new Date().getFullYear();
   .footer__top {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 2rem;
+    gap: 2.5rem;
     padding-bottom: 2.5rem;
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
-  }
-
-  .footer__logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-family: var(--font-script);
-    font-size: 1.125rem;
-  }
-
-  .footer__badge {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--orange-400), var(--orange-600));
-    color: #fff;
+    border-bottom: 1px solid rgb(255 253 250 / 12%);
   }
 
   .footer__tagline {
-    margin-top: 0.75rem;
+    max-width: 30ch;
+    margin-top: 1.25rem;
+    color: rgb(255 253 250 / 75%);
+    font-size: 1.0625rem;
   }
 
   .footer__nav ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
+    gap: 0.75rem 2rem;
     margin: 0;
     padding: 0;
     list-style: none;
-  }
 
-  .footer__social {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.625rem 1.125rem;
-    border: 1px solid rgb(255 255 255 / 18%);
-    border-radius: 999px;
-    font-weight: 700;
-
-    &:hover {
-      border-color: var(--orange-300);
+    a {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
     }
   }
 
@@ -139,7 +110,7 @@ const year = new Date().getFullYear();
     justify-content: space-between;
     gap: 0.5rem 2rem;
     padding-top: 1.5rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
 
     p {
       display: inline-flex;
@@ -148,7 +119,7 @@ const year = new Date().getFullYear();
     }
 
     :global(.footer__heart) {
-      color: var(--orange-400);
+      color: var(--paprika-300);
       fill: currentColor;
     }
   }
@@ -163,9 +134,9 @@ const year = new Date().getFullYear();
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    background: var(--color-primary);
-    color: #fff;
-    box-shadow: 0 10px 24px -8px rgb(194 65 12 / 70%);
+    background: var(--ink-900);
+    color: var(--cream-50);
+    box-shadow: var(--shadow);
     opacity: 0;
     visibility: hidden;
     transform: translateY(1rem);
@@ -182,7 +153,7 @@ const year = new Date().getFullYear();
     }
 
     &:hover {
-      background: var(--color-primary-hover);
+      background: var(--color-primary);
     }
   }
 </style>

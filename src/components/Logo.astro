@@ -1,0 +1,142 @@
+---
+import { mark } from '@/data/brand';
+import { site } from '@/data/site';
+import { withBase } from '@/utils/url';
+
+interface Props {
+  /** `light` for dark backgrounds (footer). */
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+
+const { tone = 'dark', class: className } = Astro.props;
+
+// The last word of the name is set in the accent colour: "Jedzenie *Karoli*".
+const words = site.name.split(' ');
+const accent = words.pop();
+const lead = words.join(' ');
+---
+
+<a class:list={['logo', `logo--${tone}`, className]} href={withBase('/')} aria-label={`${site.name} – strona główna`}>
+  <svg class="logo__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <circle class="logo__fruit" cx={mark.fruit.cx} cy={mark.fruit.cy} r={mark.fruit.r}></circle>
+    <path class="logo__stem" d={mark.stem}></path>
+    <path class="logo__leaf" d={mark.leaf}></path>
+    <path class="logo__letter" d={mark.letter}></path>
+  </svg>
+  <span class="logo__text">
+    <span class="logo__name">{lead} <span class="logo__accent">{accent}</span></span>
+    <span class="logo__tagline">{site.tagline}</span>
+  </span>
+</a>
+
+<style lang="scss">
+  @use '../styles/mixins' as *;
+
+  .logo {
+    --logo-size: 3rem;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--ink-900);
+    text-decoration: none;
+  }
+
+  .logo__mark {
+    width: var(--logo-size);
+    height: var(--logo-size);
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .logo__fruit {
+    fill: var(--paprika-600);
+  }
+
+  .logo__stem {
+    fill: none;
+    stroke: var(--olive-500);
+    stroke-linecap: round;
+    stroke-width: 2.4;
+  }
+
+  .logo__leaf {
+    fill: var(--olive-500);
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    transition: rotate 0.5s var(--ease);
+  }
+
+  .logo:hover .logo__leaf {
+    rotate: -14deg;
+  }
+
+  .logo__letter {
+    fill: var(--cream-50);
+  }
+
+  .logo__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .logo__name {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .logo__accent {
+    color: var(--paprika-600);
+  }
+
+  .logo__tagline {
+    color: var(--ink-500);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .logo--light {
+    color: var(--cream-50);
+
+    .logo__stem {
+      stroke: var(--olive-300);
+    }
+
+    .logo__leaf {
+      fill: var(--olive-300);
+    }
+
+    .logo__accent {
+      color: var(--paprika-300);
+    }
+
+    .logo__tagline {
+      color: rgb(255 253 250 / 60%);
+    }
+  }
+
+  @include below($bp-sm) {
+    .logo {
+      --logo-size: 2.5rem;
+
+      gap: 0.625rem;
+    }
+
+    .logo__name {
+      font-size: 1.375rem;
+    }
+
+    .logo__tagline {
+      font-size: 0.5625rem;
+      letter-spacing: 0.18em;
+    }
+  }
+</style>

@@ -26,9 +26,9 @@ const filters = [
   <div class="container">
     <div class="recipes__head">
       <p class="eyebrow">Przepisy</p>
-      <h2 id="przepisy-title" class="section-title">Co dziś ugotujemy?</h2>
+      <h2 id="przepisy-title" class="section-title">Co dziś <span class="text-accent">ugotujemy?</span></h2>
       <p class="section-lead">
-        Wybierz kategorię i znajdź inspirację na każdą porę dnia. Pełne przepisy znajdziesz na moim Instagramie.
+        Wybierz kategorię i znajdź inspirację na każdą porę dnia – od szybkich śniadań po desery bez glutenu.
       </p>
     </div>
 
@@ -48,23 +48,37 @@ const filters = [
       }
     </div>
 
+    <div class="search-result" data-search-result hidden>
+      <p>
+        Wyniki dla „<strong data-search-query></strong>”: <span data-search-count></span>
+      </p>
+      <button class="search-result__clear" type="button" data-search-clear>
+        <Icon name="close" size={14} />
+        Wyczyść
+      </button>
+    </div>
+
     <p class="visually-hidden" aria-live="polite" data-status></p>
 
     <ul class="grid" data-grid>
       {recipes.map((recipe) => <RecipeCard recipe={recipe} />)}
     </ul>
 
+    <p class="recipes__empty" data-empty hidden>
+      Nie znaleziono takiego przepisu. Spróbuj innej nazwy albo wybierz kategorię.
+    </p>
+
     <div class="recipes__more">
       <button class="btn btn--ghost" type="button" data-more hidden>
         <span data-more-label>Pokaż więcej</span>
-        <Icon name="arrowLong" size={18} style="rotate: 90deg" />
+        <Icon name="arrowDown" size={18} />
       </button>
     </div>
   </div>
 </section>
 
 <script>
-  import { categoryLabels, type Category } from '@/data/categories';
+  import { categoryLabels, recipesWord, type Category } from '@/data/categories';
 
   const root = document.querySelector<HTMLElement>('[data-recipes]')!;
   const pageSize = Number(root.dataset.pageSize);
@@ -73,16 +87,31 @@ const filters = [
   const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
   const moreLabel = more.querySelector<HTMLElement>('[data-more-label]')!;
   const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+  const result = root.querySelector<HTMLElement>('[data-search-result]')!;
+  const resultQuery = result.querySelector<HTMLElement>('[data-search-query]')!;
+  const resultCount = result.querySelector<HTMLElement>('[data-search-count]')!;
+  const searchInputs = [...document.querySelectorAll<HTMLInputElement>('[data-search-input]')];
 
-  // Polish plural: 1 przepis, 2–4 przepisy, 5+ przepisów (but 12–14 przepisów).
-  const plural = (n: number) =>
-    n === 1 ? 'przepis' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'przepisy' : 'przepisów';
+  // Case- and accent-insensitive matching: "zurek" finds "Żurek".
+  const normalize = (text: string) =>
+    text.toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l').trim();
+
+  cards.forEach((card) => {
+    const label = categoryLabels[card.dataset.category as Category] ?? '';
+    card.dataset.search = normalize(`${card.dataset.title} ${label}`);
+  });
 
   let filter = 'all';
+  let query = '';
+  let rawQuery = '';
   let expanded = false;
 
+  const matches = (card: HTMLElement) =>
+    (filter === 'all' || card.dataset.category === filter) && (!query || card.dataset.search!.includes(query));
+
   function render() {
-    const matching = cards.filter((card) => filter === 'all' || card.dataset.category === filter);
+    const matching = cards.filter(matches);
     cards.forEach((card) => (card.hidden = true));
     matching.forEach((card, index) => (card.hidden = !expanded && index >= pageSize));
 
@@ -93,40 +122,76 @@ const filters = [
     buttons.forEach((button) =>
       button.setAttribute('aria-pressed', String(button.dataset.filter === filter)),
     );
+
+    const count = `${matching.length} ${recipesWord(matching.length)}`;
+    result.hidden = !query;
+    resultQuery.textContent = rawQuery;
+    resultCount.textContent = count;
+    empty.hidden = matching.length > 0;
+
     const label = filter === 'all' ? 'Wszystkie' : categoryLabels[filter as Category];
-    status.textContent = `${label}: ${matching.length} ${plural(matching.length)}`;
+    status.textContent = query ? `Wyniki dla „${rawQuery}”: ${count}` : `${label}: ${count}`;
   }
 
   function setFilter(value: string) {
     filter = value;
-    expanded = false;
+    expanded = Boolean(query);
+    render();
+  }
+
+  function setQuery(value: string) {
+    const next = normalize(value);
+    // A new search looks through every category; the chips can narrow it down afterwards.
+    if (next && !query) filter = 'all';
+    query = next;
+    rawQuery = value.trim();
+    expanded = Boolean(query);
+    searchInputs.forEach((input) => {
+      if (input.value !== value) input.value = value;
+    });
     render();
   }
 
   buttons.forEach((button) => button.addEventListener('click', () => setFilter(button.dataset.filter!)));
 
   more.addEventListener('click', () => {
-    const firstHidden = cards.find((card) => card.hidden && (filter === 'all' || card.dataset.category === filter));
+    const firstHidden = cards.find((card) => card.hidden && matches(card));
     expanded = true;
     render();
-    firstHidden?.querySelector('a')?.focus({ preventScroll: true });
+    // Move focus to the first revealed card (its link, or the card itself when it has none),
+    // since the button disappears once everything is shown.
+    const target = firstHidden?.querySelector<HTMLElement>('a') ?? firstHidden;
+    if (target === firstHidden) firstHidden?.setAttribute('tabindex', '-1');
+    target?.focus({ preventScroll: true });
   });
 
-  // Category shortcuts elsewhere on the page (e.g. in the hero).
+  // Category shortcuts elsewhere on the page (hero tiles, menu).
   document.querySelectorAll<HTMLAnchorElement>('[data-filter-link]').forEach((link) =>
     link.addEventListener('click', () => setFilter(link.dataset.filterLink!)),
   );
+
+  // Search box in the header: filters as you type, Enter jumps to the results.
+  searchInputs.forEach((input) => input.addEventListener('input', () => setQuery(input.value)));
+  document.querySelectorAll<HTMLFormElement>('[data-search]').forEach((form) =>
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = form.querySelector<HTMLInputElement>('[data-search-input]')!;
+      setQuery(input.value);
+      input.blur();
+      root.scrollIntoView();
+    }),
+  );
+
+  root.querySelector('[data-search-clear]')!.addEventListener('click', () => {
+    setQuery('');
+    buttons[0].focus();
+  });
 
   render();
 </script>
 
 <style lang="scss">
   @use '../styles/mixins' as *;
-
-  .recipes {
-    background: var(--color-surface);
-    border-block: 1px solid var(--color-border);
-  }
 
   .recipes__head {
     display: flex;
@@ -144,65 +209,123 @@ const filters = [
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.5rem;
-    margin: 2.25rem 0 2.5rem;
+    margin: 2.25rem 0 2.75rem;
   }
 
   .filter {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.625rem 0.5rem 1.125rem;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-bg);
+    gap: 0.625rem;
+    min-height: 2.875rem;
+    padding: 0.375rem 0.4375rem 0.375rem 1.25rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-panel);
     color: var(--color-text);
+    font-size: 0.9375rem;
     font-weight: 500;
     cursor: pointer;
     transition:
       background-color var(--transition),
-      border-color var(--transition),
       color var(--transition);
 
     &:hover {
-      border-color: var(--orange-300);
+      background: var(--color-panel-hover);
     }
 
     &[aria-pressed='true'] {
-      border-color: var(--color-primary);
-      background: var(--color-primary);
-      color: #fff;
+      background: var(--ink-900);
+      color: var(--white);
 
       .filter__count {
-        background: rgb(255 255 255 / 22%);
-        color: #fff;
+        background: var(--color-primary);
+        color: var(--white);
       }
     }
   }
 
   .filter__count {
-    min-width: 1.75rem;
-    padding: 0.0625rem 0.5rem;
-    border-radius: 999px;
-    background: var(--orange-100);
-    color: var(--orange-800);
+    display: grid;
+    place-items: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding-inline: 0.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--color-primary);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--transition),
+      color var(--transition);
+  }
+
+  .search-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin: -1rem 0 2rem;
+    padding: 0.625rem 0.625rem 0.625rem 1.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--paprika-50);
+
+    @include below($bp-sm) {
+      border-radius: var(--radius);
+    }
+
+    strong {
+      color: var(--color-primary);
+    }
+  }
+
+  .search-result__clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--ink-900);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--ink-900);
+      color: var(--white);
+    }
+  }
+
+  .recipes__empty {
+    padding: 3rem 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-panel);
+    color: var(--color-muted);
     text-align: center;
   }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-    gap: clamp(1rem, 2vw, 1.5rem);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: clamp(2rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.75rem);
     margin: 0;
     padding: 0;
     list-style: none;
+
+    // Two columns on phones, like a cookbook index.
+    @include below($bp-sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 0.875rem;
+    }
   }
 
   .recipes__more {
     display: flex;
     justify-content: center;
-    margin-top: 2.5rem;
+    margin-top: 3rem;
   }
 </style>

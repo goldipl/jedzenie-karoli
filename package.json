@@ -22,9 +22,8 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "^5.3.0",
-    "@fontsource/fraunces": "^5.3.0",
-    "@fontsource/rock-salt": "^5.3.0",
+    "@fontsource/kanit": "^5.3.1",
+    "@fontsource/madimi-one": "^5.3.1",
     "astro": "^7.4.3",
     "swiper": "^12.2.0"
   }

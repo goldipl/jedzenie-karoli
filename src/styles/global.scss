@@ -1,48 +1,60 @@
 @use 'mixins' as *;
 
 :root {
-  /* Palette – warm orange */
-  --orange-50: #fff7ed;
-  --orange-100: #ffedd5;
-  --orange-200: #fed7aa;
-  --orange-300: #fdba74;
-  --orange-400: #fb923c;
-  --orange-500: #f97316;
-  --orange-600: #ea580c;
-  --orange-700: #c2410c;
-  --orange-800: #9a3412;
-  --brown-900: #2a170c;
-  --brown-800: #3d2414;
-  --brown-600: #6b4f3f;
+  /* Palette – white page, warm stone panels, ink, paprika and olive */
+  --white: #ffffff;
+  --cream-50: #fffdfa;
+  --stone-50: #f9f8f6;
+  --stone-100: #f4f3ef;
+  --stone-200: #e9e7e1;
+  --stone-300: #d9d6ce;
+  --ink-900: #1d1915;
+  --ink-700: #3b342d;
+  --ink-500: #62584f;
+  --paprika-50: #fbf0ea;
+  --paprika-100: #f5dccf;
+  --paprika-300: #e9a487;
+  --paprika-600: #c2431f;
+  --paprika-700: #9e3416;
+  --olive-100: #e6e8d8;
+  --olive-300: #8fae55;
+  --olive-500: #5e7a2e;
+  --olive-900: #262d1c;
 
-  --color-bg: #fffaf5;
-  --color-surface: #ffffff;
-  --color-text: var(--brown-900);
-  --color-muted: var(--brown-600);
-  --color-primary: var(--orange-700);
-  --color-primary-hover: var(--orange-800);
-  --color-accent: var(--orange-500);
-  --color-tint: var(--orange-100);
-  --color-border: #f3e2d3;
+  --color-bg: var(--white);
+  --color-panel: var(--stone-100);
+  --color-panel-hover: var(--stone-200);
+  --color-surface: var(--white);
+  --color-surface-alt: var(--stone-100);
+  --color-text: var(--ink-900);
+  --color-muted: var(--ink-500);
+  --color-primary: var(--paprika-600);
+  --color-primary-hover: var(--paprika-700);
+  --color-accent: var(--paprika-600);
+  --color-border: var(--stone-200);
 
-  --font-body: var(--font-dm-sans);
-  --font-display: var(--font-fraunces);
-  --font-script: var(--font-rock-salt);
+  --font-body: var(--font-kanit);
+  --font-display: var(--font-madimi-one);
 
-  --header-height: 72px;
-  --container: 1200px;
-  --gutter: clamp(1rem, 4vw, 2rem);
-  --section-space: clamp(4rem, 9vw, 7rem);
+  --header-height: 80px;
+  --container: 1240px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --section-space: clamp(3.5rem, 7vw, 6rem);
   --radius-sm: 10px;
-  --radius: 18px;
-  --radius-lg: 28px;
-  --shadow-sm: 0 1px 2px rgb(61 36 20 / 6%), 0 2px 8px rgb(61 36 20 / 6%);
-  --shadow: 0 2px 4px rgb(61 36 20 / 6%), 0 12px 32px -8px rgb(61 36 20 / 18%);
-  --shadow-lg: 0 24px 60px -20px rgb(154 52 18 / 35%);
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(29 25 21 / 6%);
+  --shadow: 0 1px 2px rgb(29 25 21 / 4%), 0 12px 32px -16px rgb(29 25 21 / 18%);
+  --shadow-lg: 0 30px 60px -30px rgb(29 25 21 / 35%);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --transition: 0.25s var(--ease);
+  --transition: 0.3s var(--ease);
 
   color-scheme: light;
+
+  @include below($bp-sm) {
+    --header-height: 68px;
+  }
 }
 
 *,
@@ -76,10 +88,14 @@ body {
   overflow-x: clip;
   font-family: var(--font-body);
   font-size: 1.0625rem;
-  line-height: 1.65;
+  font-weight: 300;
+  line-height: 1.7;
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+  // Madimi One has a single upright weight: never fake bold or italic.
+  font-synthesis: none;
 }
 
 h1,
@@ -87,10 +103,14 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  line-height: 1.1;
   text-wrap: balance;
+}
+
+strong,
+b {
+  font-weight: 500;
 }
 
 p {
@@ -121,14 +141,13 @@ button {
 }
 
 ::selection {
-  background: var(--orange-200);
-  color: var(--brown-900);
+  background: var(--paprika-100);
+  color: var(--ink-900);
 }
 
 :focus-visible {
-  outline: 3px solid var(--orange-400);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 /* Layout helpers */
@@ -157,10 +176,10 @@ button {
   left: 0.75rem;
   z-index: 1000;
   padding: 0.75rem 1rem;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--ink-900);
+  color: var(--cream-50);
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 500;
   translate: 0 -200%;
   transition: translate var(--transition);
 
@@ -169,108 +188,136 @@ button {
   }
 }
 
-/* Buttons */
+/* Buttons – pills; a trailing icon sits in a round badge */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 3rem;
-  padding: 0.75rem 1.5rem;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 1rem;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--transition),
     border-color var(--transition),
-    color var(--transition),
-    transform var(--transition),
-    box-shadow var(--transition);
+    color var(--transition);
 
   svg {
     flex-shrink: 0;
-    transition: transform var(--transition);
   }
 
-  &:hover svg:last-child:not(:first-child) {
-    transform: translateX(3px);
+  &:has(> svg:last-child:not(:first-child)) {
+    padding-right: 0.4375rem;
   }
 
-  &:active {
-    transform: translateY(1px);
+  > svg:last-child:not(:first-child) {
+    box-sizing: content-box;
+    padding: 0.625rem;
+    border-radius: 50%;
+    background: var(--badge-bg);
+    color: var(--badge-fg);
+    transition:
+      background-color var(--transition),
+      color var(--transition);
   }
 }
 
 .btn--primary {
-  background: var(--color-primary);
-  color: #fff;
-  box-shadow: 0 8px 20px -8px rgb(194 65 12 / 60%);
+  --badge-bg: var(--white);
+  --badge-fg: var(--ink-900);
+
+  background: var(--ink-900);
+  color: var(--white);
 
   &:hover {
-    background: var(--color-primary-hover);
-    box-shadow: 0 12px 24px -8px rgb(194 65 12 / 70%);
+    --badge-fg: var(--color-primary);
+
+    background: var(--color-primary);
   }
 }
 
 .btn--ghost {
-  border-color: var(--orange-200);
-  background: var(--color-surface);
-  color: var(--color-text);
+  --badge-bg: var(--color-panel);
+  --badge-fg: var(--ink-900);
+
+  border-color: var(--color-border);
+  background: var(--white);
+  color: var(--ink-900);
 
   &:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
+    --badge-bg: var(--color-primary);
+    --badge-fg: var(--white);
+
+    border-color: var(--ink-900);
   }
 }
 
 .btn--light {
-  background: #fff;
-  color: var(--orange-800);
+  --badge-bg: var(--ink-900);
+  --badge-fg: var(--white);
+
+  background: var(--white);
+  color: var(--ink-900);
 
   &:hover {
-    background: var(--orange-50);
+    background: var(--paprika-100);
   }
+}
+
+/* Small pill label, e.g. a category on a photo */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink-900);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 /* Section heading pattern */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.875rem;
+  gap: 0.625rem;
+  margin-bottom: 1rem;
   color: var(--color-primary);
   font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 
   &::before {
     content: '';
-    width: 1.5rem;
-    height: 2px;
-    border-radius: 2px;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
     background: currentColor;
   }
 }
 
 .section-title {
-  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-size: clamp(2.125rem, 4.5vw, 3.25rem);
 }
 
 .section-lead {
-  margin-top: 1rem;
-  max-width: 60ch;
+  margin-top: 1.25rem;
+  max-width: 56ch;
   color: var(--color-muted);
   font-size: 1.125rem;
 }
 
 .text-accent {
   color: var(--color-primary);
-  font-style: italic;
 }
 
 /* Scroll-driven reveal – pure CSS, no-op where unsupported */

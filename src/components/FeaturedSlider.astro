@@ -8,6 +8,9 @@ interface Props {
 }
 
 const { slides } = Astro.props;
+
+/** Link attributes for slides that point to a full recipe; other slides render as plain cards. */
+const linkProps = (url?: string) => (url ? { href: url, target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 
 <section id="polecane" class="featured section" aria-labelledby="polecane-title">
@@ -15,14 +18,14 @@ const { slides } = Astro.props;
     <div class="featured__head">
       <div>
         <p class="eyebrow">Polecane</p>
-        <h2 id="polecane-title" class="section-title">Ulubione przepisy</h2>
+        <h2 id="polecane-title" class="section-title">Ulubione <span class="text-accent">przepisy</span></h2>
       </div>
       <div class="featured__controls">
         <button class="featured__nav" type="button" aria-label="Poprzedni slajd" data-prev>
-          <Icon name="arrowLeft" size={22} />
+          <Icon name="arrowLeft" size={20} />
         </button>
         <button class="featured__nav" type="button" aria-label="Następny slajd" data-next>
-          <Icon name="arrowRight" size={22} />
+          <Icon name="arrowRight" size={20} />
         </button>
       </div>
     </div>
@@ -30,29 +33,36 @@ const { slides } = Astro.props;
     <div class="swiper" data-slider>
       <div class="swiper-wrapper">
         {
-          slides.map(({ data }) => (
-            <div class="swiper-slide">
-              <a class="slide" href={data.url} target="_blank" rel="noopener noreferrer">
-                <div class="slide__media">
-                  <Image
-                    class="slide__image"
-                    src={data.image}
-                    alt={data.imageAlt}
-                    width={900}
-                    widths={[360, 600, 900]}
-                    sizes="(max-width: 640px) 85vw, (max-width: 960px) 45vw, 380px"
-                  />
-                </div>
-                <div class="slide__body">
-                  <h3 class="slide__title">{data.title}</h3>
-                  <p class="slide__desc">{data.description}</p>
-                  <span class="slide__more">
-                    Zobacz przepis <Icon name="arrowLong" size={16} />
-                  </span>
-                </div>
-              </a>
-            </div>
-          ))
+          slides.map(({ data }) => {
+            const Tag = data.url ? 'a' : 'div';
+            return (
+              <div class="swiper-slide">
+                <Tag class="slide" {...linkProps(data.url)}>
+                  <div class="slide__body">
+                    <h3 class="slide__title">{data.title}</h3>
+                    <p class="slide__desc">{data.description}</p>
+                  </div>
+                  <div class="slide__media">
+                    <Image
+                      class="slide__image"
+                      src={data.image}
+                      alt={data.imageAlt}
+                      width={900}
+                      widths={[360, 600, 900]}
+                      sizes="(max-width: 640px) 85vw, (max-width: 960px) 45vw, 400px"
+                    />
+                    {data.url && (
+                      <span class="slide__more">
+                        Zobacz przepis
+                        <Icon name="arrowUpRight" size={14} />
+                        <span class="visually-hidden">(otwiera się w nowej karcie)</span>
+                      </span>
+                    )}
+                  </div>
+                </Tag>
+              </div>
+            );
+          })
         }
       </div>
       <div class="featured__pagination" data-pagination></div>
@@ -95,8 +105,8 @@ const { slides } = Astro.props;
         paginationBulletMessage: 'Przejdź do slajdu {{index}}',
       },
       breakpoints: {
-        640: { slidesPerView: 2.1, spaceBetween: 20 },
-        960: { slidesPerView: 3, spaceBetween: 24 },
+        640: { slidesPerView: 2.1, spaceBetween: 24 },
+        960: { slidesPerView: 3, spaceBetween: 32 },
       },
     });
   });
@@ -105,16 +115,12 @@ const { slides } = Astro.props;
 <style lang="scss">
   @use '../styles/mixins' as *;
 
-  .featured {
-    padding-top: clamp(2rem, 5vw, 4rem);
-  }
-
   .featured__head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
   }
 
   .featured__controls {
@@ -131,100 +137,138 @@ const { slides } = Astro.props;
     place-items: center;
     width: 3rem;
     height: 3rem;
-    border: 1px solid var(--color-border);
+    border: 0;
     border-radius: 50%;
-    background: var(--color-surface);
+    background: var(--color-panel);
     color: var(--color-text);
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
     transition:
       background-color var(--transition),
-      color var(--transition),
-      border-color var(--transition);
+      color var(--transition);
 
     &:hover {
-      border-color: var(--color-primary);
-      background: var(--color-primary);
-      color: #fff;
+      background: var(--ink-900);
+      color: var(--white);
     }
   }
 
   .swiper {
-    padding: 0.5rem 0.5rem 3rem;
-    margin: -0.5rem;
+    padding-bottom: 3rem;
   }
 
   .swiper-slide {
     height: auto;
   }
 
+  /* Card: title on top, photo below – the middle card is highlighted */
   .slide {
     display: flex;
     flex-direction: column;
     height: 100%;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: inherit;
+    padding: 0.625rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-panel);
+    color: var(--color-text);
     text-decoration: none;
-    box-shadow: var(--shadow-sm);
     transition:
-      box-shadow var(--transition),
-      transform var(--transition);
+      background-color 0.6s var(--ease),
+      color 0.6s var(--ease);
+  }
 
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow);
+  .slide__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.875rem 0.875rem 1.25rem;
+  }
 
-      :global(.slide__image) {
-        transform: scale(1.05);
-      }
+  .slide__title {
+    font-size: clamp(1.375rem, 2vw, 1.625rem);
+    line-height: 1.12;
+  }
 
-      .slide__more {
-        gap: 0.625rem;
-      }
-    }
+  .slide__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    transition: color 0.6s var(--ease);
   }
 
   .slide__media {
-    aspect-ratio: 4 / 3;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    margin-top: auto;
     overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--color-surface-alt);
   }
 
   .slide :global(.slide__image) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s var(--ease);
-  }
-
-  .slide__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.375rem;
-    padding: 1.25rem 1.375rem 1.5rem;
-  }
-
-  .slide__title {
-    font-size: 1.375rem;
-  }
-
-  .slide__desc {
-    color: var(--color-muted);
+    transition: scale 0.8s var(--ease);
   }
 
   .slide__more {
-    display: inline-flex;
+    position: absolute;
+    inset: auto 0.75rem 0.75rem;
+    display: flex;
     align-items: center;
-    gap: 0.375rem;
-    margin-top: auto;
-    padding-top: 0.75rem;
-    color: var(--color-primary);
-    font-weight: 700;
-    font-size: 0.9375rem;
-    transition: gap var(--transition);
+    justify-content: space-between;
+    padding: 0.4375rem 0.4375rem 0.4375rem 1.125rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink-900);
+    color: var(--white);
+    font-size: 0.8125rem;
+    font-weight: 500;
+
+    :global(svg) {
+      box-sizing: content-box;
+      padding: 0.4375rem;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--ink-900);
+    }
+  }
+
+  a.slide:hover {
+    :global(.slide__image) {
+      scale: 1.04;
+    }
+
+    .slide__more :global(svg) {
+      background: var(--color-primary);
+      color: var(--white);
+    }
+  }
+
+  // Highlight the card in the middle (three per view) or the first one (phones).
+  .swiper-slide:global(.swiper-slide-next) .slide {
+    @include above($bp-md) {
+      background: var(--color-primary);
+      color: var(--white);
+
+      .slide__desc {
+        color: rgb(255 255 255 / 82%);
+      }
+    }
+  }
+
+  .swiper-slide:global(.swiper-slide-active) .slide {
+    @include below($bp-md) {
+      background: var(--color-primary);
+      color: var(--white);
+
+      .slide__desc {
+        color: rgb(255 255 255 / 82%);
+      }
+    }
   }
 
   .featured__pagination {
@@ -234,21 +278,35 @@ const { slides } = Astro.props;
     justify-content: center;
     gap: 0.375rem;
 
+    // A 1rem tall hit area with a small pill drawn in the middle.
     :global(.swiper-pagination-bullet) {
-      width: 8px;
-      height: 8px;
+      position: relative;
+      width: 0.5rem;
+      height: 1rem;
       margin: 0 !important;
-      background: var(--orange-300);
+      border-radius: 0;
+      background: none;
       opacity: 1;
-      transition:
-        width var(--transition),
-        background-color var(--transition);
+      transition: width var(--transition);
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 50% 0 auto;
+        height: 0.5rem;
+        margin-top: -0.25rem;
+        border-radius: var(--radius-pill);
+        background: var(--stone-300);
+        transition: background-color var(--transition);
+      }
     }
 
     :global(.swiper-pagination-bullet-active) {
-      width: 24px;
-      border-radius: 4px;
-      background: var(--color-primary);
+      width: 1.5rem;
+
+      &::after {
+        background: var(--ink-900);
+      }
     }
   }
 </style>

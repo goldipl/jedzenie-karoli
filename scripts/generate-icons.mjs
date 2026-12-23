@@ -2,45 +2,40 @@
 // Run with: npm run icons
 import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
+// The brand mark is shared with the logo component (Node strips the TypeScript types).
+import { brandColors, mark } from '../src/data/brand.ts';
 
 const outDir = new URL('../public/', import.meta.url);
+const size = 512;
 
-// Bowl with steam – same symbol as the logo badge (24×24 grid).
-const bowl = `
-  <path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/>
-  <path d="M7 21h10"/>
-  <path d="M19.5 12 22 6"/>
-  <path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/>
-  <path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62"/>
-  <path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62"/>`;
+/** The mark's shapes on its 48×48 grid. */
+const shapes = `
+    <circle cx="${mark.fruit.cx}" cy="${mark.fruit.cy}" r="${mark.fruit.r}" fill="${brandColors.paprika}"/>
+    <path d="${mark.stem}" fill="none" stroke="${brandColors.olive}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="${mark.leaf}" fill="${brandColors.olive}"/>
+    <path d="${mark.letter}" fill="${brandColors.cream}"/>`;
 
 /**
  * @param {object} options
- * @param {number} options.radius    Corner radius of the background (0 = full bleed, for iOS / maskable).
- * @param {number} options.iconScale Share of the canvas taken by the bowl symbol.
- * @param {number} options.stroke    Stroke width on the 24px grid.
+ * @param {string} [options.background] Canvas colour; omit for a transparent background.
+ * @param {number} options.scale        Share of the canvas taken by the 48-unit mark.
  */
-function svg({ radius, iconScale, stroke }) {
-  const size = 512;
-  const icon = size * iconScale;
-  const offset = (size - icon) / 2;
+function svg({ background, scale }) {
+  const k = (size * scale) / 48;
+  const offset = (size - 48 * k) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fb923c"/>
-      <stop offset="1" stop-color="#ea580c"/>
-    </linearGradient>
-  </defs>
-  <rect width="${size}" height="${size}" rx="${radius}" fill="url(#bg)"/>
-  <g transform="translate(${offset} ${offset + icon * 0.02}) scale(${icon / 24})" fill="none" stroke="#fff" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${bowl}
+  ${background ? `<rect width="${size}" height="${size}" fill="${background}"/>` : ''}
+  <g transform="translate(${offset} ${offset}) scale(${k})">${shapes}
   </g>
 </svg>
 `;
 }
 
-const favicon = svg({ radius: 116, iconScale: 0.66, stroke: 2.25 });
-const fullBleed = svg({ radius: 0, iconScale: 0.58, stroke: 2 });
-const maskable = svg({ radius: 0, iconScale: 0.48, stroke: 2 });
+// Favicon and "any" icons: the mark on a transparent background, as in the logo.
+const favicon = svg({ scale: 1 });
+// iOS and maskable icons need an opaque, full-bleed canvas (maskable: content inside the 80% safe zone).
+const fullBleed = svg({ background: '#ffffff', scale: 0.78 });
+const maskable = svg({ background: '#ffffff', scale: 0.66 });
 
 const png = (source, size) =>
   sharp(Buffer.from(source), { density: 72 * (size / 512) * 4 })

@@ -11,6 +11,7 @@ import { categories, type Category } from '@/data/categories';
 const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) =>
   a.data.order - b.data.order;
 
+const heroSlides = (await getCollection('hero')).sort(byOrder);
 const slides = (await getCollection('slides')).sort(byOrder);
 const recipes = (await getCollection('recipes')).sort(byOrder);
 
@@ -20,7 +21,7 @@ const counts = Object.fromEntries(
 ---
 
 <BaseLayout>
-  <Hero counts={counts} />
+  <Hero slides={heroSlides} counts={counts} />
   <FeaturedSlider slides={slides} />
   <Recipes recipes={recipes} />
   <About />

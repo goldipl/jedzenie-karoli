@@ -1,0 +1,29 @@
+[
+  {
+    "id": "kluski-po-koreansku",
+    "title": "Kluski śląskie po koreańsku",
+    "category": "obiady",
+    "image": "../assets/food/food_03.jpg",
+    "imageAlt": "Dwie miski z kluskami śląskimi, kurczakiem w sezamowej glazurze, kimchi i szczypiorem",
+    "focus": "35% 45%",
+    "order": 1
+  },
+  {
+    "id": "nalesniki-z-malinami",
+    "title": "Naleśniki z kremem i malinami",
+    "category": "desery",
+    "image": "../assets/food/food_02.jpg",
+    "imageAlt": "Zwinięte naleśniki z kremem, polewą z białej czekolady i świeżymi malinami",
+    "focus": "60% 55%",
+    "order": 2
+  },
+  {
+    "id": "salatka-z-granatem",
+    "title": "Sałatka z roszponki i granatu",
+    "category": "obiady",
+    "image": "../assets/food/food_01.jpg",
+    "imageAlt": "Talerz sałatki z roszponki z pestkami granatu, chrupiącym boczkiem i słonecznikiem",
+    "focus": "40% 50%",
+    "order": 3
+  }
+]

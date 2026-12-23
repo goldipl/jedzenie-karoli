@@ -11,16 +11,16 @@ import { contact, site } from '@/data/site';
         <h2 id="kontakt-title" class="section-title">{contact.title}</h2>
         <p class="contact__lead">{contact.lead}</p>
 
-        <div class="contact__actions">
-          <a class="btn btn--light" href={site.instagramDm} target="_blank" rel="noopener noreferrer">
-            <Icon name="message" size={18} />
-            Napisz wiadomość
-          </a>
-          <a class="contact__handle" href={site.instagram} target="_blank" rel="noopener noreferrer">
-            <Icon name="instagram" size={20} />
-            {site.instagramHandle}
-          </a>
-        </div>
+        {
+          site.email && (
+            <div class="contact__actions">
+              <a class="btn btn--light" href={`mailto:${site.email}`}>
+                <Icon name="mail" size={18} />
+                Napisz wiadomość
+              </a>
+            </div>
+          )
+        }
 
         <div class="hashtag">
           <span class="hashtag__label">Oznaczaj swoje zdjęcia:</span>
@@ -93,32 +93,13 @@ import { contact, site } from '@/data/site';
   @use '../styles/mixins' as *;
 
   .contact__panel {
-    position: relative;
     display: grid;
     grid-template-columns: 1.1fr 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
-    padding: clamp(2rem, 6vw, 4.5rem);
-    overflow: hidden;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    padding: clamp(2.25rem, 6vw, 5rem);
     border-radius: var(--radius-lg);
-    background:
-      radial-gradient(28rem 20rem at 100% 0%, rgb(251 146 60 / 55%), transparent 70%),
-      radial-gradient(24rem 18rem at 0% 100%, rgb(124 45 18 / 60%), transparent 70%),
-      linear-gradient(135deg, var(--orange-700), var(--orange-800));
-    color: #fff;
-    box-shadow: var(--shadow-lg);
-
-    // Decorative ring.
-    &::after {
-      content: '';
-      position: absolute;
-      right: -6rem;
-      bottom: -6rem;
-      width: 18rem;
-      height: 18rem;
-      border: 40px solid rgb(255 255 255 / 6%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
+    background: var(--olive-900);
+    color: var(--cream-50);
 
     @include below($bp-md) {
       grid-template-columns: 1fr;
@@ -126,13 +107,13 @@ import { contact, site } from '@/data/site';
   }
 
   .contact__eyebrow {
-    color: var(--orange-200);
+    color: var(--paprika-300);
   }
 
   .contact__lead {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
     max-width: 32rem;
-    color: rgb(255 255 255 / 90%);
+    color: rgb(255 253 250 / 80%);
     font-size: 1.125rem;
   }
 
@@ -140,24 +121,8 @@ import { contact, site } from '@/data/site';
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 1.5rem;
-    margin-top: 2rem;
-  }
-
-  .contact__handle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #fff;
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 40%);
-    text-underline-offset: 4px;
-    transition: text-decoration-color var(--transition);
-
-    &:hover {
-      text-decoration-color: #fff;
-    }
+    gap: 1rem 1.75rem;
+    margin-top: 2.25rem;
   }
 
   .hashtag {
@@ -165,24 +130,27 @@ import { contact, site } from '@/data/site';
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    margin-top: 2.25rem;
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(255 253 250 / 14%);
     font-size: 0.9375rem;
   }
 
   .hashtag__label {
-    color: rgb(255 255 255 / 85%);
+    color: rgb(255 253 250 / 70%);
   }
 
   .hashtag__copy {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    padding: 0.375rem 0.5rem 0.375rem 0.875rem;
-    border: 1px dashed rgb(255 255 255 / 55%);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 8%);
-    color: #fff;
-    font-weight: 700;
+    gap: 0.75rem;
+    padding: 0.375rem 0.375rem 0.375rem 1.125rem;
+    border: 1px solid rgb(255 253 250 / 30%);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--cream-50);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
     cursor: pointer;
     transition:
       background-color var(--transition),
@@ -190,26 +158,25 @@ import { contact, site } from '@/data/site';
 
     &:hover,
     &[data-copied] {
-      border-style: solid;
-      background: rgb(255 255 255 / 16%);
+      border-color: var(--cream-50);
+      background: rgb(255 253 250 / 8%);
     }
   }
 
   .hashtag__hint {
-    padding: 0.125rem 0.5rem;
-    border-radius: 999px;
-    background: #fff;
-    color: var(--orange-800);
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--cream-50);
+    color: var(--ink-900);
+    font-family: var(--font-body);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
   .contact__list {
-    position: relative;
-    z-index: 1;
     display: grid;
-    gap: 0.875rem;
     align-content: center;
     margin: 0;
     padding: 0;
@@ -218,16 +185,12 @@ import { contact, site } from '@/data/site';
 
   .reason {
     display: flex;
-    gap: 1rem;
-    padding: 1.25rem;
-    border: 1px solid rgb(255 255 255 / 16%);
-    border-radius: var(--radius);
-    background: rgb(255 255 255 / 9%);
-    backdrop-filter: blur(6px);
-    transition: background-color var(--transition);
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(255 253 250 / 14%);
 
-    &:hover {
-      background: rgb(255 255 255 / 14%);
+    &:last-child {
+      border-bottom: 1px solid rgb(255 253 250 / 14%);
     }
   }
 
@@ -237,18 +200,18 @@ import { contact, site } from '@/data/site';
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 14px;
-    background: #fff;
-    color: var(--color-primary);
+    border-radius: 50%;
+    background: rgb(255 253 250 / 8%);
+    color: var(--paprika-300);
   }
 
   .reason__title {
-    font-size: 1.125rem;
+    font-size: 1.25rem;
   }
 
   .reason__text {
     margin-top: 0.25rem;
-    color: rgb(255 255 255 / 88%);
+    color: rgb(255 253 250 / 72%);
     font-size: 0.9375rem;
   }
 </style>
